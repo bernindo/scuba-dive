@@ -14,8 +14,8 @@ private final class CapturePasteboard: PasteboardWriting {
 
 @MainActor
 private func reportState(logDir: URL) -> (AppState, CapturePasteboard) {
-    KeychainStore.service = "ai.freefall.report-tests"
-    let suite = "ai.freefall.app.report-tests"
+    KeychainStore.service = "com.bernindo.scubadive.report-tests"
+    let suite = "com.bernindo.scubadive.app.report-tests"
     let store = UserDefaults(suiteName: suite)!
     store.removePersistentDomain(forName: suite)
     let s = AppState(store: store)

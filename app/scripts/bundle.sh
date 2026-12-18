@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build Freefall.app and FixtureApp.app into app/build/.
+# Build ScubaDive.app and FixtureApp.app into app/build/.
 #
 #   scripts/bundle.sh                  release build, ad-hoc signature
 #   FREEFALL_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
@@ -64,7 +64,7 @@ case "$SIGNING" in
   adhoc|stable) ;;
   *) echo "error: FREEFALL_SIGNING must be adhoc or stable, not $SIGNING" >&2; exit 2 ;;
 esac
-LOCAL_KC="$HOME/Library/Keychains/freefall-signing.keychain-db"
+LOCAL_KC="$HOME/Library/Keychains/scubadive-signing.keychain-db"
 SIGNED_WITH=""
 if [ -n "$SIGN_ID" ]; then
   SIGNED_WITH="the identity in FREEFALL_SIGN_ID"
@@ -84,7 +84,7 @@ elif [ "$SIGNING" = stable ]; then
       trap 'printf "%s\n" "$OLD_KCS" | set_keychains' EXIT
       SIGN_ID="$(scripts/local-identity.sh)"
       SIGN_KC="$LOCAL_KC"
-      SIGNED_WITH="the local identity \"Freefall Local Signing\" (its own keychain, $LOCAL_KC)"
+      SIGNED_WITH="the local identity \"Scuba Dive Local Signing\" (its own keychain, $LOCAL_KC)"
       # codesign only finds identities on the user's keychain search list, so add
       # the signing keychain while this script runs; the trap puts the list back.
       printf '%s\n%s\n' "$OLD_KCS" "$SIGN_KC" | set_keychains
@@ -114,10 +114,11 @@ make_app() {
   if [ -n "$icon" ]; then
     cp "$icon" "$app/Contents/Resources/$(basename "$icon")"
   fi
-  if [ "$name" = Freefall ]; then
+  if [ "$name" = ScubaDive ]; then
     # The benchmark's model picks (best overall, best value, best local per
     # provider), read by the app for its defaults and the Models page.
     cp ../src/freefall/model_picks.json "$app/Contents/Resources/model_picks.json"
+    cp ../LICENSE "$app/Contents/Resources/LICENSE"
   fi
   printf 'APPL????' > "$app/Contents/PkgInfo"
   if [ -n "$SIGN_ID" ]; then
@@ -130,7 +131,7 @@ make_app() {
 }
 
 mkdir -p "$OUT"
-make_app "Freefall" FreefallApp Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns
+make_app "ScubaDive" FreefallApp Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns
 make_app "FixtureApp" FixtureApp Resources/FixtureApp-Info.plist Resources/FixtureApp.entitlements
 # Headless client next to the apps, same signature.
 cp "$BIN/freefall-client" "$OUT/freefall-client"
@@ -140,8 +141,8 @@ else
   codesign --force --options runtime --sign - "$OUT/freefall-client"
 fi
 
-plutil -lint "$OUT/Freefall.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
-echo "==> done: $OUT/Freefall.app $OUT/FixtureApp.app $OUT/freefall-client"
+plutil -lint "$OUT/ScubaDive.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
+echo "==> done: $OUT/ScubaDive.app $OUT/FixtureApp.app $OUT/freefall-client"
 if [ -z "$SIGN_ID" ]; then
   echo "    signing: ad hoc. Each rebuild drops macOS permissions (Screen Recording, Accessibility, Microphone)."
   echo "    make app signs with a stable identity so they stay; FREEFALL_SIGN_ID signs with a Developer ID (docs/app.md)."
@@ -151,6 +152,6 @@ elif [ "$SIGNING" = stable ] && [ "$SIGNED_WITH" != "the identity in FREEFALL_SI
   echo "    one they survive rebuilds. Builds signed this way run only on this Mac."
   echo "    Undo: make app-adhoc (ad-hoc signature, permissions drop on each rebuild)."
   if [ -n "$SIGN_KC" ]; then
-    echo "    Remove the local identity: make forget-signing (then allow Freefall again after the next build)."
+    echo "    Remove the local identity: make forget-signing (then allow Scuba Dive again after the next build)."
   fi
 fi

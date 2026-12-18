@@ -26,8 +26,8 @@ private final class FakeMic: MicrophoneStreaming {
 
 @MainActor
 private func watchState(_ mic: FakeMic) -> AppState {
-    KeychainStore.service = "ai.freefall.listening-watch-tests"
-    let suite = "ai.freefall.app.listening-watch-tests"
+    KeychainStore.service = "com.bernindo.scubadive.listening-watch-tests"
+    let suite = "com.bernindo.scubadive.app.listening-watch-tests"
     let store = UserDefaults(suiteName: suite)!
     store.removePersistentDomain(forName: suite)
     let s = AppState(store: store, mic: mic)

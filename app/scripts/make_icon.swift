@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Generate Freefall's macOS AppIcon.icns from the brand Drop geometry.
+// Generate Scuba Dive's macOS AppIcon.icns with a diving mask.
 // Usage: swift app/scripts/make_icon.swift [output.icns]
 import AppKit
 import CoreGraphics
@@ -53,7 +53,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.018), blur: s * 0.032, color: color(0x000000, alpha: 0.32))
     ctx.addPath(squircle)
-    ctx.setFillColor(color(0x0E1222))
+    ctx.setFillColor(color(0x041B30))
     ctx.fillPath()
     ctx.restoreGState()
 
@@ -65,7 +65,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
     // Stratos midnight gradient background.
     let bgGrad = CGGradient(
         colorsSpace: cs,
-        colors: [color(0x1C233B), color(0x12172A), color(0x0B0E1A)] as CFArray,
+        colors: [color(0x104D65), color(0x082D47), color(0x03152B)] as CFArray,
         locations: [0.0, 0.55, 1.0]
     )!
     ctx.drawLinearGradient(
@@ -75,10 +75,10 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
         options: []
     )
 
-    // Soft warm canopy ambient glow behind the Drop.
+    // Soft underwater ambient glow behind the Drop.
     let glowGrad = CGGradient(
         colorsSpace: cs,
-        colors: [color(0xFF6233, alpha: 0.34), color(0xFF6233, alpha: 0.10), color(0xFF6233, alpha: 0.0)] as CFArray,
+        colors: [color(0x007776, alpha: 0.34), color(0x007776, alpha: 0.10), color(0x007776, alpha: 0.0)] as CFArray,
         locations: [0.0, 0.45, 1.0]
     )!
     let glowCenter = CGPoint(x: box.midX + box.width * 0.04, y: box.midY + box.height * 0.06)
@@ -97,67 +97,33 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
     ctx.setLineWidth(max(1.0, s * 0.008))
     ctx.strokePath()
 
-    // Official Freefall DropShape geometry (28x28 box: tip (3,3), tangent (18.43,7.34), circle (16,16) r=9).
-    let dropBoxSize = box.width * 0.72
-    let dropOrigin = CGPoint(
-        x: box.midX - dropBoxSize * 0.50,
-        y: box.midY - dropBoxSize * 0.50
-    )
-    let k = dropBoxSize / 28.0
-    func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-        CGPoint(x: dropOrigin.x + x * k, y: dropOrigin.y + y * k)
+    // A continuous dive mask rim and two rising bubbles.
+    ctx.translateBy(x: box.minX, y: box.minY)
+    ctx.scaleBy(x: box.width / 100, y: box.width / 100)
+    let mask = CGMutablePath()
+    mask.move(to: CGPoint(x: 50, y: 35))
+    mask.addCurve(to: CGPoint(x: 15, y: 48), control1: CGPoint(x: 28, y: 35), control2: CGPoint(x: 15, y: 34))
+    mask.addLine(to: CGPoint(x: 17, y: 61))
+    mask.addCurve(to: CGPoint(x: 43, y: 65), control1: CGPoint(x: 19, y: 76), control2: CGPoint(x: 37, y: 76))
+    mask.addCurve(to: CGPoint(x: 57, y: 65), control1: CGPoint(x: 48, y: 56), control2: CGPoint(x: 52, y: 56))
+    mask.addCurve(to: CGPoint(x: 83, y: 61), control1: CGPoint(x: 63, y: 76), control2: CGPoint(x: 81, y: 76))
+    mask.addLine(to: CGPoint(x: 85, y: 48))
+    mask.addCurve(to: CGPoint(x: 50, y: 35), control1: CGPoint(x: 85, y: 34), control2: CGPoint(x: 72, y: 35))
+    mask.closeSubpath()
+    ctx.addPath(mask)
+    ctx.setFillColor(color(0x041C35))
+    ctx.setStrokeColor(color(0x5FF4D8))
+    ctx.setLineWidth(7)
+    ctx.drawPath(using: .fillStroke)
+    ctx.setLineCap(.round)
+    ctx.setLineWidth(4)
+    ctx.setStrokeColor(color(0xC4FAFF))
+    for x: CGFloat in [28, 63] {
+        ctx.strokeLineSegments(between: [CGPoint(x: x, y: 54), CGPoint(x: x+7, y: 47)])
     }
-
-    let dropPath = CGMutablePath()
-    dropPath.move(to: pt(3, 3))
-    dropPath.addLine(to: pt(18.43, 7.34))
-    let c = pt(16, 16)
-    let a0 = atan2(7.34 - 16.0, 18.43 - 16.0)
-    let a1 = atan2(18.43 - 16.0, 7.34 - 16.0)
-    dropPath.addArc(center: c, radius: 9.0 * k, startAngle: a0, endAngle: a1, clockwise: false)
-    dropPath.closeSubpath()
-
-    // Drop shadow under the Drop mark.
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.02), blur: s * 0.045, color: color(0xFF4514, alpha: 0.42))
-    ctx.addPath(dropPath)
-    ctx.setFillColor(color(0xFF6233))
-    ctx.fillPath()
-    ctx.restoreGState()
-
-    // Canopy gradient fill on the Drop.
-    ctx.saveGState()
-    ctx.addPath(dropPath)
-    ctx.clip()
-    let dropGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [color(0xFF9666), color(0xFF6233), color(0xDF4216)] as CFArray,
-        locations: [0.0, 0.52, 1.0]
-    )!
-    ctx.drawLinearGradient(
-        dropGrad,
-        start: pt(3, 3),
-        end: pt(23, 24),
-        options: []
-    )
-
-    // Signature tilted specular highlight pill (matching assets/freefall-logo-light.png).
-    ctx.saveGState()
-    let specCenter = pt(13.6, 13.8)
-    ctx.translateBy(x: specCenter.x, y: specCenter.y)
-    ctx.rotate(by: -CGFloat.pi / 4.0)
-    let specRect = CGRect(x: -4.2 * k, y: -2.4 * k, width: 8.4 * k, height: 4.8 * k)
-    ctx.setFillColor(color(0xFFFFFF, alpha: 0.34))
-    ctx.fillEllipse(in: specRect)
-    ctx.restoreGState()
-
-    ctx.restoreGState()  // unclip drop
-
-    // Subtle crisp edge around the Drop for legibility at 16px/32px.
-    ctx.addPath(dropPath)
-    ctx.setStrokeColor(color(0xFFFFFF, alpha: 0.25))
-    ctx.setLineWidth(max(0.75, s * 0.005))
-    ctx.strokePath()
+    ctx.setFillColor(color(0xAAFBFF))
+    ctx.fillEllipse(in: CGRect(x: 57, y: 18, width: 9, height: 9))
+    ctx.fillEllipse(in: CGRect(x: 70, y: 11, width: 5, height: 5))
 
     ctx.restoreGState()  // unclip squircle
     NSGraphicsContext.restoreGraphicsState()
@@ -165,7 +131,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
 }
 
 let fm = FileManager.default
-let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Freefall-\(ProcessInfo.processInfo.processIdentifier).iconset")
+let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Scuba Dive-\(ProcessInfo.processInfo.processIdentifier).iconset")
 try? fm.removeItem(at: tmpDir)
 try fm.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 

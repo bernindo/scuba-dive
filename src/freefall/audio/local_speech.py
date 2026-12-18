@@ -6,7 +6,7 @@ A model is fetched once with `freefall speech-model install <spec>`, pinned to
 one revision and checked against the hashes below. After that nothing leaves
 the machine to transcribe.
 
-Needs the `local-stt` extra (onnx-asr, onnxruntime, numpy). Freefall.dmg's
+Needs the `local-stt` extra (onnx-asr, onnxruntime, numpy). ScubaDive.dmg's
 brain ships with it (hashed in scripts/brain-lock.txt) and install.sh adds it
 on Python 3.12 or 3.13. Nothing installs Python packages at runtime: only
 the model files are downloaded, each checked against its SHA-256.
@@ -41,7 +41,7 @@ UNSUPPORTED = (
 
 
 NO_RUNTIME = (
-    "On-device speech is not part of this brain (the local-stt extra). Freefall.dmg includes it; "
+    "On-device speech is not part of this brain (the local-stt extra). ScubaDive.dmg includes it; "
     "for a source install with Python 3.12 or 3.13, run in the Freefall folder: make app"
 )
 
@@ -179,7 +179,7 @@ def models_root() -> Path:
     if root:
         return Path(root).expanduser()
     if sys.platform == "darwin":
-        return Path.home() / "Library/Application Support/Freefall/models"
+        return Path.home() / "Library/Application Support/Scuba Dive/models"
     return Path.home() / ".freefall/models"
 
 

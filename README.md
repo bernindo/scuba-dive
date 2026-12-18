@@ -29,7 +29,11 @@ make open
 
 Per creare e verificare il pacchetto autonomo esegui `scripts/build_dmg.sh --check`.
 
-## Crediti
+## Il progetto
+
+Come [Skydive di OpenAI](https://community.openai.com/t/meet-skydive-use-your-computer-at-the-speed-of-thought/1431315), Scuba Dive permette di controllare il Mac con la voce o con istruzioni scritte. In Scuba Dive puoi scegliere il modello e provare i comandi in una simulazione prima di dare accesso allo schermo.
+
+### Crediti
 
 Scuba Dive è una versione per macOS personalizzata da [@bernindo](https://github.com/bernindo) a partire da [Freefall](https://github.com/walidboulanouar/freefall/tree/67d375713405aab12cea4bc5eadab121d822af71), distribuito con [licenza MIT](LICENSE). Questa versione ha una nuova icona, temi chiaro e scuro, un identificativo macOS dedicato e archivi separati per impostazioni e chiavi.
 
